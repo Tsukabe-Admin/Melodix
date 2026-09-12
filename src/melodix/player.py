@@ -169,9 +169,10 @@ class MpvPlayer:
     def observe_property(self, prop_name: str) -> None:
         """Ask mpv to push updates for ``prop_name``.
 
-        mpv requires each observer to have a unique numeric id; a monotonic
-        counter is used rather than ``hash()`` (which is randomised per process
-        and can collide).
+        mpv accepts duplicate ids without error, but reusing one makes two
+        properties' events indistinguishable by id alone (only ``name``
+        separates them), and ``unobserve_property`` then cancels both. A
+        monotonic counter keeps one id per property.
         """
         if prop_name in self._observed:
             return
