@@ -11,6 +11,7 @@ import os
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
+from textual.markup import escape
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Label, ProgressBar
 
@@ -192,10 +193,10 @@ class YoutubeScreen(ModalScreen[list[str] | None]):
             )
             self._set_status(
                 f"[{GREEN}]✓  {self._completed_items}/{self._total_items} saved[/]"
-                f"  [{FG3}]{_short_path(path)}[/]"
+                f"  [{FG3}]{escape(_short_path(path))}[/]"
             )
         else:
-            self._set_status(f"[{GREEN}]✓  Saved:[/]  [{FG3}]{_short_path(path)}[/]")
+            self._set_status(f"[{GREEN}]✓  Saved:[/]  [{FG3}]{escape(_short_path(path))}[/]")
 
     def _on_all_done_ui(self, paths: list[str]) -> None:
         if self._done:
@@ -210,7 +211,7 @@ class YoutubeScreen(ModalScreen[list[str] | None]):
 
     def _on_error_ui(self, msg: str) -> None:
         self._set_track_progress(0, "")
-        self._set_status(f"[bold {RED}]✗  Error:[/]  [{FG}]{msg}[/]")
+        self._set_status(f"[bold {RED}]✗  Error:[/]  [{FG}]{escape(msg)}[/]")
         # Re-enable so the user can correct the URL/dir and try again.
         try:
             self.query_one("#yt-url-input", Input).disabled = False

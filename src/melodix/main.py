@@ -15,6 +15,7 @@ from rich.text import Text
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.coordinate import Coordinate
+from textual.markup import escape
 from textual.reactive import reactive
 from textual.widgets import Button, DataTable, DirectoryTree, Label, ProgressBar
 
@@ -190,7 +191,7 @@ class MelodixApp(App):
 
     def on_mount(self) -> None:
         root_name = Path(self.browser_root).name or str(self.browser_root)
-        self.query_one("#browser-panel").border_title = f"󰉋 Library  [{GRAY}]{root_name}[/]"
+        self.query_one("#browser-panel").border_title = f"󰉋 Library  [{GRAY}]{escape(root_name)}[/]"
         self.query_one("#queue-panel").border_title   = "󰋖 Queue"
         self.query_one("#bottom-bar").border_title    = "󰓎 Now Playing"
 
@@ -297,7 +298,7 @@ class MelodixApp(App):
             if 0 <= self.current_index < len(self.queue):
                 title = self.queue[self.current_index].get("title", "")
             self.notify(
-                f"Failed to play{': ' + title if title else ' track'} — skipping.",
+                f"Failed to play{': ' + escape(title) if title else ' track'} — skipping.",
                 severity="error",
                 timeout=4,
             )
@@ -365,7 +366,7 @@ class MelodixApp(App):
     def add_to_queue(self, path: str) -> None:
         if not os.path.exists(path):
             self.notify(
-                f"File not found: {os.path.basename(path)}",
+                f"File not found: {escape(os.path.basename(path))}",
                 severity="warning", timeout=3,
             )
             return
@@ -451,11 +452,11 @@ class MelodixApp(App):
         try:
             if self.now_playing_artist:
                 track_part = (
-                    f"[bold {YELLOW}]{self.now_playing_title}[/]"
-                    f"  [{BG3}]·[/]  [{FG3}]{self.now_playing_artist}[/]"
+                    f"[bold {YELLOW}]{escape(self.now_playing_title)}[/]"
+                    f"  [{BG3}]·[/]  [{FG3}]{escape(self.now_playing_artist)}[/]"
                 )
             else:
-                track_part = f"[{FG3}]{self.now_playing_title}[/]"
+                track_part = f"[{FG3}]{escape(self.now_playing_title)}[/]"
 
             if self.current_index == -1:
                 state_badge = f"[{GRAY}]■ STOPPED[/]"
@@ -684,7 +685,7 @@ class MelodixApp(App):
             panel.border_title = f"[bold {YELLOW}]󰉋 Library  ↻ refreshing…[/]"
             await tree.reload()
             root_name = Path(self.browser_root).name or str(self.browser_root)
-            panel.border_title = f"󰉋 Library  [{GRAY}]{root_name}[/]"
+            panel.border_title = f"󰉋 Library  [{GRAY}]{escape(root_name)}[/]"
         except Exception:  # noqa: BLE001 - widget lifecycle
             log.debug("could not refresh library", exc_info=True)
 
@@ -696,9 +697,9 @@ class MelodixApp(App):
                 count = self.add_directory(str(node.data.path))
                 name = node.data.path.name or str(node.data.path)
                 if count:
-                    self.notify(f"Added {count} track{'s' if count != 1 else ''} from {name}", timeout=3)
+                    self.notify(f"Added {count} track{'s' if count != 1 else ''} from {escape(name)}", timeout=3)
                 else:
-                    self.notify(f"No audio files found in {name}", severity="warning", timeout=3)
+                    self.notify(f"No audio files found in {escape(name)}", severity="warning", timeout=3)
             else:
                 self.notify(
                     "Focus the Library panel (f) and select a folder, then press a.",
@@ -725,8 +726,8 @@ class MelodixApp(App):
             tree.path = Path(new_root)
             await tree.reload()
             root_name = Path(new_root).name or str(new_root)
-            panel.border_title = f"󰉋 Library  [{GRAY}]{root_name}[/]"
-            self.notify(f"Library root: {root_name}", timeout=3)
+            panel.border_title = f"󰉋 Library  [{GRAY}]{escape(root_name)}[/]"
+            self.notify(f"Library root: {escape(root_name)}", timeout=3)
         except Exception:  # noqa: BLE001 - widget lifecycle
             log.debug("could not apply new browser root", exc_info=True)
 
@@ -838,7 +839,7 @@ class MelodixApp(App):
 
                         if not tracks_to_add:
                             name = node.data.path.name or str(node.data.path)
-                            self.notify(f"No audio files found in {name}",
+                            self.notify(f"No audio files found in {escape(name)}",
                                         severity="warning", timeout=3)
                             return
 

@@ -5,6 +5,7 @@ import os
 
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
+from textual.markup import escape
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Label
 
@@ -50,4 +51,4 @@ class ChangeBrowserRootScreen(ModalScreen[str | None]):
         if os.path.isdir(expanded):
             self.dismiss(expanded)
         else:
-            self.app.notify(f"Directory not found: {expanded}", severity="error", timeout=4)
+            self.app.notify(f"Directory not found: {escape(expanded)}", severity="error", timeout=4)

@@ -6,6 +6,7 @@ import logging
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
+from textual.markup import escape
 from textual.screen import ModalScreen
 from textual.widgets import Button, DataTable, Input, Label, ListView
 
@@ -151,7 +152,7 @@ class PlaylistScreen(ModalScreen[dict | None]):
         tracks = load_playlist(name)
 
         self.query_one("#pl-preview-label", Label).update(
-            f"Tracks in '{name}' ({len(tracks)})"
+            f"Tracks in '{escape(name)}' ({len(tracks)})"
         )
 
         table = self.query_one("#pl-preview-table", DataTable)
@@ -173,7 +174,7 @@ class PlaylistScreen(ModalScreen[dict | None]):
         if tracks:
             self.dismiss({"action": action, "tracks": tracks})
         else:
-            self.app.notify(f"Playlist '{name}' has no tracks.", severity="warning", timeout=3)
+            self.app.notify(f"Playlist '{escape(name)}' has no tracks.", severity="warning", timeout=3)
 
     def _delete_selected(self) -> None:
         name = self._selected_name()
@@ -181,7 +182,7 @@ class PlaylistScreen(ModalScreen[dict | None]):
             self.app.notify("Select a playlist first.", severity="warning", timeout=3)
             return
         if not delete_playlist(name):
-            self.app.notify(f"Could not delete '{name}'.", severity="error", timeout=4)
+            self.app.notify(f"Could not delete '{escape(name)}'.", severity="error", timeout=4)
             return
 
         lv = self._playlist_list()
@@ -213,7 +214,7 @@ class PlaylistScreen(ModalScreen[dict | None]):
         if safe_name in list_playlists() and self._overwrite_confirm != safe_name:
             self._overwrite_confirm = safe_name
             self.app.notify(
-                f"'{safe_name}' already exists. Press Save again to overwrite.",
+                f"'{escape(safe_name)}' already exists. Press Save again to overwrite.",
                 severity="warning",
                 timeout=4,
             )
@@ -222,7 +223,7 @@ class PlaylistScreen(ModalScreen[dict | None]):
 
         if not save_playlist(safe_name, self.current_queue):
             self.app.notify(
-                f"Could not save '{safe_name}'. Check that ~/.config is writable.",
+                f"Could not save '{escape(safe_name)}'. Check that ~/.config is writable.",
                 severity="error",
                 timeout=5,
             )

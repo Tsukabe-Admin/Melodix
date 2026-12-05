@@ -6,6 +6,7 @@ import logging
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
+from textual.markup import escape
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Label, ListView
 
@@ -27,7 +28,7 @@ class AddToPlaylistScreen(ModalScreen[str | None]):
     def compose(self) -> ComposeResult:
         with Vertical(id="add-pl-dialog"):
             yield Label("Add Track to Playlist", id="add-pl-title")
-            yield Label(f"Track: {self.track['title']}", id="add-pl-track-info")
+            yield Label(f"Track: {escape(self.track['title'])}", id="add-pl-track-info")
 
             yield Label("Choose Playlist:", classes="add-pl-label")
             with ListView(id="add-pl-list"):
@@ -68,7 +69,7 @@ class AddToPlaylistScreen(ModalScreen[str | None]):
             self.dismiss(playlist_name)
         else:
             self.app.notify(
-                f"Could not add to '{playlist_name}'. Check that ~/.config is writable.",
+                f"Could not add to '{escape(playlist_name)}'. Check that ~/.config is writable.",
                 severity="error",
                 timeout=5,
             )

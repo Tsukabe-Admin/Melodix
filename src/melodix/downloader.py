@@ -144,6 +144,9 @@ def _resolve_output_dir(output_dir: str) -> str:
 def _build_command(ytdlp: str, output_dir: str, url: str) -> list[str]:
     return [
         ytdlp,
+        # Never read yt-dlp.conf files: yt-dlp loads one from the current
+        # directory, so a planted file could add --exec and run commands.
+        "--ignore-config",
         "--newline",
         "--progress",
         # Download ONLY the best audio stream (much faster than video).
