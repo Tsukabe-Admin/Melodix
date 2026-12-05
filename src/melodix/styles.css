@@ -42,7 +42,7 @@ Screen {
 
 /* ── Header status bar ───────────────────────────────────────────────── */
 #header-bar {
-    height: 1;
+    height: 2;  /* one text row plus the bottom border */
     background: transparent;
     color: $fg;
     padding: 0 1;
